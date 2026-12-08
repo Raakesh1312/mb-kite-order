@@ -3,125 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Multibagger v4.1 — 1-Tap Kite Order</title>
   <style>
     :root { --bg:#0a0a0c; --card:#141418; --border:#27272e; --text:#f4f4f6; --muted:#9ca3af; --red:#ef4444; --green:#10b981; --accent:#387ed1; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px 16px; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:18px 14px 36px; }
     .wrap { max-width:480px; margin:0 auto; }
-    h1 { font-size:20px; margin:0 0 6px; }
-    .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
-    .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+    h1 { font-size:20px; margin:0 0 4px; }
+    .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:14px; }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); gap:10px; }
     .row:last-child { border-bottom:none; }
     .sym { font-weight:700; font-size:16px; }
     .meta { color:var(--muted); font-size:12px; margin-top:2px; }
-    .badge { background:rgba(239,68,68,.15); color:#fca5a5; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; white-space:nowrap; }
+    .badge-sell { background:rgba(239,68,68,.16); color:#fca5a5; }
+    .badge-buy { background:rgba(16,185,129,.16); color:#6ee7b7; }
     .btn { width:100%; border:none; border-radius:12px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; background:var(--accent); color:#fff; margin-top:8px; }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    .btn-ghost { background:#1f2028; color:var(--text); font-size:13px; padding:10px; margin-top:10px; }
+    .btn:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-ghost { background:#1f2028; color:var(--text); font-size:13px; padding:11px; margin-top:8px; }
     label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
-    input { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:#0f0f13; color:var(--text); font-size:14px; }
+    input, textarea { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:#0f0f13; color:var(--text); font-size:14px; font-family:inherit; }
+    textarea { min-height:86px; resize:vertical; }
     .note { font-size:12px; color:var(--muted); line-height:1.5; margin-top:10px; }
     .ok { color:var(--green); font-size:12px; margin-top:6px; }
+    .err { color:#fca5a5; font-size:12px; margin-top:6px; }
+    .auto-banner { background:rgba(56,126,209,.18); border:1px solid var(--accent); color:#dbeafe; border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:14px; display:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Multibagger v4.1 — Kite Order</h1>
-    <p class="sub">Pre-filled NSE CNC marketable-limit sell basket. Review inside Kite before confirming.</p>
+    <p class="sub">Mobile-safe Zerodha Offsite Basket (NSE CNC Limit). Review inside Kite before confirming.</p>
 
+    <div id="autoBanner" class="auto-banner">Opening Zerodha Kite with your pre-filled order...</div>
     <div id="orders-card" class="card"></div>
 
     <div class="card">
-      <label for="apiKey">Your Kite Publisher / Connect API Key (saved only on this phone)</label>
-      <input id="apiKey" type="text" placeholder="Paste your Kite API key once" autocomplete="off" />
+      <label for="apiKey">Your Kite Publisher API Key (saved only on this device)</label>
+      <input id="apiKey" type="text" placeholder="Paste your 16-char Kite API key once" autocomplete="off" autocapitalize="none" spellcheck="false" />
       <div id="keyStatus" class="ok"></div>
-      <button id="kiteBtn" class="btn" disabled>Open Pre-Filled Order in Zerodha Kite</button>
+      <button id="kiteBtn" class="btn" type="button" disabled>Open Pre-Filled Order in Zerodha Kite</button>
       <button id="saveKeyBtn" class="btn btn-ghost" type="button">Save API Key on This Device</button>
       <p class="note">
-        Your API key stays strictly inside this browser's local storage and is never uploaded anywhere.
-        Orders open in Zerodha's official Kite checkout popup so you can verify price &amp; quantity before sliding to execute.
+        Uses Zerodha's official Offsite Basket redirect (no blocked mobile popups/iFrames).
+        Your API key stays strictly inside this browser's local storage.
       </p>
+    </div>
+
+    <div class="card">
+      <label for="pasteBox">Or Paste Telegram Alert / Manual Order Lines</label>
+      <textarea id="pasteBox" placeholder="Paste your Telegram sell alert here, OR type lines like:&#10;SELL RELIANCE 100 1318&#10;BUY TCS 25 2700"></textarea>
+      <button id="parseBtn" class="btn btn-ghost" type="button">Load Orders from Pasted Text</button>
+      <div id="parseStatus" class="note"></div>
     </div>
   </div>
 
-  <script src="https://kite.trade/publisher.js?v=3"></script>
+  <form method="post" id="basket-form" action="https://kite.zerodha.com/connect/basket" style="display:none;">
+    <input type="hidden" id="form-api-key" name="api_key" value="" />
+    <input type="hidden" id="form-basket" name="data" value="" />
+  </form>
+
   <script>
     const STORAGE_KEY = "mb_v41_kite_api_key";
+    let orders = [];
 
-    function decodeBasket() {
+    function cleanKey(raw) {
+      return String(raw || "").replace(/\s+/g, "").trim();
+    }
+
+    function decodeUrlBasket() {
       const params = new URLSearchParams(window.location.search);
       const b64 = params.get("basket");
       if (!b64) return [];
       try {
         const norm = b64.replace(/-/g, "+").replace(/_/g, "/");
         const padded = norm + "=".repeat((4 - (norm.length % 4)) % 4);
-        return JSON.parse(atob(padded));
+        const parsed = JSON.parse(atob(padded));
+        return Array.isArray(parsed) ? parsed.map(o => ({
+          sym: String(o.sym || "").toUpperCase().trim(),
+          side: String(o.side || "SELL").toUpperCase(),
+          qty: Number(o.qty),
+          price: Number(o.price),
+          close: o.close ? Number(o.close) : null,
+          reason: String(o.reason || "EXIT")
+        })).filter(o => o.sym && o.qty > 0 && o.price > 0) : [];
       } catch (e) {
         return [];
       }
     }
 
-    const orders = decodeBasket();
-    const card = document.getElementById("orders-card");
-    if (!orders.length) {
-      card.innerHTML = "<div class='note'>No pending sell orders in this link. Open this page from a Telegram exit alert button.</div>";
-    } else {
-      card.innerHTML = orders.map(o => `
-        <div class="row">
-          <div>
-            <div class="sym">NSE:${o.sym}</div>
-            <div class="meta">SELL ${o.qty} qty &middot; CNC &middot; Limit ₹${Number(o.price).toFixed(1)} (Close ₹${Number(o.close).toFixed(2)})</div>
+    function parsePastedText(text) {
+      const found = [];
+      const lines = String(text || "").split(/\r?\n/);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+
+        const tg = line.match(/([A-Z0-9&-]{2,20})\s*[—–-]\s*Qty\s*(\d+)\s*\|\s*Limit\s*~?₹?\s*([\d,]+(?:\.\d+)?)/i);
+        if (tg) {
+          found.push({
+            sym: tg[1].toUpperCase(),
+            side: "SELL",
+            qty: Number(tg[2]),
+            price: Number(tg[3].replace(/,/g, "")),
+            close: null,
+            reason: "TELEGRAM"
+          });
+          continue;
+        }
+
+        const simple = line.match(/^(BUY|SELL)\s+([A-Z0-9&-]{2,20})\s+(\d+)\s+₹?([\d,]+(?:\.\d+)?)/i);
+        if (simple) {
+          found.push({
+            sym: simple[2].toUpperCase(),
+            side: simple[1].toUpperCase(),
+            qty: Number(simple[3]),
+            price: Number(simple[4].replace(/,/g, "")),
+            close: null,
+            reason: "MANUAL"
+          });
+        }
+      }
+      return found;
+    }
+
+    function renderOrders() {
+      const card = document.getElementById("orders-card");
+      if (!orders.length) {
+        card.innerHTML = "<div class='note'>No orders loaded yet. Open from a Telegram exit alert button, or paste an alert below.</div>";
+      } else {
+        card.innerHTML = orders.map(o => `
+          <div class="row">
+            <div>
+              <div class="sym">NSE:${o.sym}</div>
+              <div class="meta">${o.side} ${o.qty} qty &middot; CNC &middot; Limit ₹${o.price.toFixed(1)}${o.close ? ` (Close ₹${o.close.toFixed(2)})` : ""}</div>
+            </div>
+            <span class="badge ${o.side === "BUY" ? "badge-buy" : "badge-sell"}">${o.reason}</span>
           </div>
-          <span class="badge">${o.reason}</span>
-        </div>
-      `).join("");
+        `).join("");
+      }
+      refreshButtonState();
     }
 
     const keyInput = document.getElementById("apiKey");
     const keyStatus = document.getElementById("keyStatus");
     const kiteBtn = document.getElementById("kiteBtn");
 
-    function bindKite(apiKey) {
-      if (!apiKey || !orders.length) {
-        kiteBtn.disabled = true;
-        return;
-      }
-      KiteConnect.ready(function () {
-        const kite = new KiteConnect(apiKey);
-        orders.forEach(o => {
-          kite.add({
-            exchange: "NSE",
-            tradingsymbol: String(o.sym).toUpperCase(),
-            quantity: Number(o.qty),
-            transaction_type: "SELL",
-            order_type: "LIMIT",
-            price: Number(o.price),
-            product: "CNC",
-            variety: "regular",
-            tag: "MBV41"
-          });
-        });
-        kite.link("#kiteBtn");
-        kiteBtn.disabled = false;
-      });
+    function refreshButtonState() {
+      const k = cleanKey(keyInput.value);
+      kiteBtn.disabled = !(k.length >= 8 && orders.length > 0);
     }
 
-    const saved = localStorage.getItem(STORAGE_KEY) || "";
+    function launchKite() {
+      const apiKey = cleanKey(keyInput.value);
+      if (!apiKey || !orders.length) return;
+      localStorage.setItem(STORAGE_KEY, apiKey);
+
+      const payload = orders.map(o => ({
+        variety: "regular",
+        tradingsymbol: o.sym,
+        exchange: "NSE",
+        transaction_type: o.side,
+        order_type: "LIMIT",
+        product: "CNC",
+        quantity: o.qty,
+        price: o.price,
+        readonly: false,
+        tag: "MBV41"
+      }));
+
+      document.getElementById("form-api-key").value = apiKey;
+      document.getElementById("form-basket").value = JSON.stringify(payload);
+      document.getElementById("basket-form").submit();
+    }
+
+    const saved = cleanKey(localStorage.getItem(STORAGE_KEY) || "");
     if (saved) {
       keyInput.value = saved;
-      keyStatus.textContent = "API key loaded from this device.";
-      bindKite(saved);
+      keyStatus.textContent = "API key loaded from this device (" + saved.length + " chars).";
+    }
+    orders = decodeUrlBasket();
+    renderOrders();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auto") === "1" && saved.length >= 8 && orders.length > 0) {
+      document.getElementById("autoBanner").style.display = "block";
+      setTimeout(launchKite, 400);
     }
 
+    keyInput.addEventListener("input", refreshButtonState);
+
     document.getElementById("saveKeyBtn").addEventListener("click", () => {
-      const val = keyInput.value.trim();
-      if (!val) return;
+      const val = cleanKey(keyInput.value);
+      if (val.length < 8) {
+        keyStatus.className = "err";
+        keyStatus.textContent = "Please paste a valid Kite Publisher API key.";
+        return;
+      }
+      keyInput.value = val;
       localStorage.setItem(STORAGE_KEY, val);
-      keyStatus.textContent = "Saved on this device. Ready to launch Kite.";
-      bindKite(val);
+      keyStatus.className = "ok";
+      keyStatus.textContent = "Saved on this device (" + val.length + " chars). Ready to open Kite.";
+      refreshButtonState();
     });
+
+    document.getElementById("parseBtn").addEventListener("click", () => {
+      const parsed = parsePastedText(document.getElementById("pasteBox").value);
+      const st = document.getElementById("parseStatus");
+      if (!parsed.length) {
+        st.className = "err";
+        st.textContent = "No orders recognized. Use Telegram alert text or lines like: SELL RELIANCE 100 1318";
+        return;
+      }
+      orders = parsed;
+      st.className = "ok";
+      st.textContent = "Loaded " + orders.length + " order(s). Tap the blue button above to open in Kite.";
+      renderOrders();
+    });
+
+    kiteBtn.addEventListener("click", launchKite);
   </script>
 </body>
 </html>
